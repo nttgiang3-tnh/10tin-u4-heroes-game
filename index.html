@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Community Heroes — Ôn tập Unit 4 · Lớp 10 Tin</title>
+<style>
+  *{box-sizing:border-box; margin:0; padding:0;}
+  :root{
+    --navy:#0F2B5B; --navy2:#16386F; --gold:#E8A90C; --gold2:#F6C445;
+    --ivory:#FBF6EA; --card:#FFFFFF; --ink:#1E293B; --muted:#64748B;
+    --good:#16A34A; --bad:#DC2626; --sky:#EAF2FF;
+  }
+  body{font-family:'Segoe UI',system-ui,Arial,sans-serif; background:linear-gradient(160deg,#0F2B5B 0%,#16386F 55%,#1D4E89 100%); color:var(--ink); min-height:100vh;}
+  .wrap{max-width:1020px; margin:0 auto; padding:18px 14px 30px;}
+  .topbar{display:flex; align-items:center; justify-content:space-between; gap:10px; color:#fff; padding:6px 2px 14px; flex-wrap:wrap;}
+  .topbar .brand{font-weight:800; font-size:1.25rem; letter-spacing:.3px;}
+  .topbar .brand span{color:var(--gold2);}
+  .hud{display:flex; gap:8px; flex-wrap:wrap;}
+  .chip{background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.35); color:#fff; border-radius:999px; padding:6px 14px; font-weight:700; font-size:1rem;}
+  .chip b{color:var(--gold2);}
+  .card{background:var(--card); border-radius:22px; box-shadow:0 14px 34px rgba(0,0,0,.28); padding:26px 26px 30px;}
+  h1.title{font-size:clamp(1.7rem,4.5vw,2.6rem); color:var(--navy); text-align:center; line-height:1.2;}
+  .subtitle{text-align:center; color:var(--muted); font-size:1.1rem; margin-top:8px;}
+  .hero{font-size:3.2rem; text-align:center; margin:10px 0 2px;}
+  .namebox{display:flex; gap:10px; justify-content:center; margin:20px 0 6px; flex-wrap:wrap;}
+  .namebox input{font-size:1.2rem; padding:12px 16px; border:2px solid #CBD5E1; border-radius:14px; min-width:260px; text-align:center; font-weight:600;}
+  .btn{display:inline-block; border:none; cursor:pointer; border-radius:14px; font-weight:800; font-size:1.15rem; padding:13px 28px; transition:transform .08s, box-shadow .08s;}
+  .btn:active{transform:scale(.97);}
+  .btn-gold{background:linear-gradient(180deg,var(--gold2),var(--gold)); color:#3A2A00; box-shadow:0 6px 16px rgba(232,169,12,.45);}
+  .btn-navy{background:var(--navy); color:#fff;}
+  .btn-ghost{background:#EEF2F7; color:var(--navy);}
+  .btn:disabled{opacity:.45; cursor:not-allowed;}
+  .howto{background:var(--sky); border-radius:16px; padding:16px 20px; margin:18px auto 4px; max-width:640px; font-size:1.08rem; line-height:1.55; color:var(--navy);}
+  .lands{display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:14px; margin-top:20px;}
+  .land{border:3px solid #E2E8F0; border-radius:18px; padding:18px 12px 14px; text-align:center; cursor:pointer; background:#fff; transition:border-color .15s, transform .1s;}
+  .land:hover{transform:translateY(-3px); border-color:var(--gold);}
+  .land .ico{font-size:2.5rem;}
+  .land .lname{font-weight:800; color:var(--navy); font-size:1.12rem; margin-top:6px;}
+  .land .lsub{color:var(--muted); font-size:.95rem; margin-top:2px;}
+  .land .stars{font-size:1.15rem; margin-top:8px; min-height:1.4em;}
+  .land .done{color:var(--good); font-weight:800; font-size:.95rem;}
+  .badges{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;}
+  .badge{border-radius:999px; padding:6px 14px; font-weight:800; font-size:.98rem;}
+  .badge.unit{background:#FEF3C7; color:#92400E;}
+  .badge.skill{background:var(--sky); color:var(--navy);}
+  .badge.count{background:#F1F5F9; color:var(--muted);}
+  .progress{height:14px; background:#E2E8F0; border-radius:999px; overflow:hidden; margin-bottom:20px;}
+  .progress > div{height:100%; background:linear-gradient(90deg,var(--gold),var(--gold2)); width:0%; transition:width .3s;}
+  .qtext{font-size:clamp(1.3rem,3vw,1.6rem); font-weight:700; color:var(--ink); line-height:1.45; margin-bottom:8px; white-space:pre-line;}
+  .passage{background:var(--ivory); border:2px dashed #E8A90C; border-radius:16px; padding:16px 20px; font-size:1.15rem; line-height:1.6; margin-bottom:16px;}
+  .speakline{font-size:clamp(1.5rem,3.6vw,2rem); font-weight:800; color:var(--navy); background:var(--sky); border-radius:16px; padding:20px; text-align:center; line-height:1.5; margin-bottom:14px;}
+  .opts{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px;}
+  @media (max-width:640px){ .opts{grid-template-columns:1fr;} }
+  .opt{border:3px solid #CBD5E1; background:#fff; border-radius:16px; padding:16px 18px; font-size:1.18rem; font-weight:600; cursor:pointer; text-align:left; line-height:1.4; transition:border-color .12s, background .12s;}
+  .opt:hover{border-color:var(--navy);}
+  .opt.sel{border-color:var(--navy); background:var(--sky);}
+  .opt.right{border-color:var(--good); background:#DCFCE7;}
+  .opt.wrong{border-color:var(--bad); background:#FEE2E2;}
+  .opt:disabled{cursor:default; opacity:.92;}
+  .rowbtns{display:flex; gap:10px; margin-top:20px; flex-wrap:wrap; align-items:center;}
+  .explain{display:none; margin-top:18px; border-radius:16px; padding:16px 20px; font-size:1.12rem; line-height:1.55;}
+  .explain.ok{display:block; background:#F0FDF4; border:2px solid var(--good);}
+  .explain.no{display:block; background:#FEF2F2; border:2px solid var(--bad);}
+  .explain .verdict{font-weight:900; font-size:1.2rem; margin-bottom:4px;}
+  .transcript{display:none; margin-top:12px; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:12px 16px; font-size:1.05rem; color:var(--muted); line-height:1.5;}
+  .srheard{margin-top:10px; font-size:1.08rem; color:var(--navy); min-height:1.4em;}
+  .report h2{color:var(--navy); text-align:center; font-size:1.9rem;}
+  .bigscore{text-align:center; font-size:3rem; font-weight:900; color:var(--navy); margin:8px 0 2px;}
+  .bigscore span{color:var(--gold); font-size:2rem;}
+  table.skills{width:100%; border-collapse:collapse; margin:18px 0; font-size:1.12rem;}
+  table.skills th, table.skills td{border-bottom:1px solid #E2E8F0; padding:10px 8px; text-align:left;}
+  table.skills th{color:var(--navy);}
+  .center{text-align:center;}
+  .foot{color:rgba(255,255,255,.85); text-align:center; font-size:.95rem; padding:20px 10px 6px;}
+  .hidden{display:none !important;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">🗺️ KNOWLEDGE <span>QUEST</span></div>
+    <div class="hud">
+      <div class="chip">⭐ Điểm: <b id="hudScore">0</b></div>
+      <div class="chip">🔥 Chuỗi đúng: <b id="hudStreak">0</b></div>
+      <div class="chip">❓ Đã làm: <b id="hudDone">0</b>/100</div>
+    </div>
+  </div>
+
+  <!-- START -->
+  <div class="card" id="scrStart">
+    <div class="hero">🏆</div>
+    <h1 class="title">Community Heroes<br>Ôn tập Unit 4 — For a Better Community</h1>
+    <p class="subtitle">100 câu thử thách · Đủ 5 kỹ năng: Nghe – Từ vựng &amp; Ngữ pháp – Đọc – Viết – Nói<br>Ôn tập Unit 4 · Chuẩn bị Kiểm tra thường xuyên lần 3 · Lớp 10 Tin</p>
+    <div class="namebox">
+      <input id="inName" type="text" value="" placeholder="Nhập họ tên của em" maxlength="30" aria-label="Tên học sinh">
+      <button class="btn btn-gold" onclick="startGame()">▶ Bắt đầu phiêu lưu</button>
+    </div>
+    <div class="howto">
+      🗺️ <b>Cách chơi:</b> Vượt qua 5 vùng đất — mỗi vùng 20 câu về một Unit.<br>
+      ⭐ Trả lời đúng được <b>1 điểm</b>; đúng liên tiếp 5 câu được <b>thưởng +2 điểm</b>.<br>
+      🎤 Câu Nói: bấm micro và đọc to câu mẫu — máy nghe và chấm cho em!
+    </div>
+  </div>
+
+  <!-- MAP -->
+  <div class="card hidden" id="scrMap">
+    <h1 class="title" style="font-size:1.9rem;">Chọn vùng đất thử thách 🗺️</h1>
+    <p class="subtitle" id="mapMsg">Hoàn thành cả 5 vùng đất để nhận Thẻ báo cáo cuối game nhé!</p>
+    <div class="lands" id="lands"></div>
+    <div class="rowbtns" style="justify-content:center; margin-top:24px;">
+      <button class="btn btn-navy" onclick="showReport()">📋 Xem thẻ báo cáo</button>
+    </div>
+  </div>
+
+  <!-- QUESTION -->
+  <div class="card hidden" id="scrQ">
+    <div class="badges">
+      <span class="badge unit" id="bUnit"></span>
+      <span class="badge skill" id="bSkill"></span>
+      <span class="badge count" id="bCount"></span>
+    </div>
+    <div class="progress"><div id="barIn"></div></div>
+    <div class="passage hidden" id="passageBox"></div>
+    <div class="qtext" id="qText"></div>
+    <div class="speakline hidden" id="speakLine"></div>
+    <div class="rowbtns hidden" id="listenRow">
+      <button class="btn btn-navy" onclick="playListening()">🔊 Nghe</button>
+      <button class="btn btn-ghost" onclick="playListeningSlow()">🐢 Nghe chậm</button>
+    </div>
+    <div class="rowbtns hidden" id="speakRow">
+      <button class="btn btn-gold" id="btnMic" onclick="startSpeak()">🎤 Bấm để đọc</button>
+      <button class="btn btn-ghost" onclick="playModel()">🔊 Nghe mẫu</button>
+    </div>
+    <div class="srheard" id="srHeard"></div>
+    <div class="opts" id="opts"></div>
+    <div class="explain" id="explain"></div>
+    <div class="transcript" id="transcript"></div>
+    <div class="rowbtns">
+      <button class="btn btn-gold" id="btnCheck" onclick="checkAnswer()">✔ Kiểm tra</button>
+      <button class="btn btn-navy hidden" id="btnNext" onclick="nextQuestion()">Câu tiếp ➜</button>
+      <button class="btn btn-ghost" onclick="backToMap()">🗺️ Bản đồ</button>
+    </div>
+  </div>
+
+  <!-- REPORT -->
+  <div class="card report hidden" id="scrReport">
+    <div class="hero">🎓</div>
+    <h2>THẺ BÁO CÁO — KNOWLEDGE QUEST</h2>
+    <p class="subtitle">Học sinh: <b id="repName">Học sinh</b> · Ôn tập Unit 4 · Lớp 10 Tin</p>
+    <div class="bigscore"><span id="repScore">0</span> điểm</div>
+    <p class="center" style="font-size:1.15rem;">Đã hoàn thành <b id="repDone">0</b>/100 câu · Trả lời đúng <b id="repRight">0</b> câu</p>
+    <table class="skills">
+      <tr><th>Kỹ năng</th><th>Đúng / Tổng số</th><th>Kết quả</th></tr>
+      <tr><td>🎧 Listening (Nghe)</td><td id="skL">0/15</td><td id="skLs"></td></tr>
+      <tr><td>📚 Vocabulary &amp; Grammar</td><td id="skV">0/35</td><td id="skVs"></td></tr>
+      <tr><td>📖 Reading (Đọc hiểu)</td><td id="skR">0/15</td><td id="skRs"></td></tr>
+      <tr><td>✍️ Writing (Viết)</td><td id="skW">0/20</td><td id="skWs"></td></tr>
+      <tr><td>🎤 Speaking (Nói)</td><td id="skS">0/15</td><td id="skSs"></td></tr>
+    </table>
+    <p class="center" style="font-size:1.25rem; font-weight:800; color:var(--navy);" id="repMsg"></p>
+    <p class="center" style="color:var(--muted); margin-top:6px;">📸 Em chụp màn hình thẻ báo cáo này gửi cho cô nhé!</p>
+    <div class="rowbtns" style="justify-content:center;">
+      <button class="btn btn-gold" onclick="backToMap()">🗺️ Chơi tiếp</button>
+      <button class="btn btn-ghost" onclick="resetGame()">↺ Chơi lại từ đầu</button>
+    </div>
+  </div>
+
+  <div class="foot">✍️ Created by Mrs. Thanh Giang — Giáo viên tiếng Anh, Trường THPT Chuyên Thoại Ngọc Hầu, tỉnh An Giang</div>
+</div>
+
+<script>
+"use strict";
+/* ============ DATA: 100 questions ============
+   type: mcq | listen | read | write | speak
+   a = index of correct option (0-3) for choice types */
+const LANDS = [
+  {id:1, ico:"🤝", name:"Helping Hands Town", sub:"Thị trấn Chung Tay"},
+  {id:2, ico:"🏠", name:"The Nursing Home", sub:"Ngôi nhà yêu thương"},
+  {id:3, ico:"📚", name:"The Mountain School", sub:"Trường học trên núi"},
+  {id:4, ico:"🎪", name:"The Charity Fair", sub:"Hội chợ từ thiện"},
+  {id:5, ico:"🏆", name:"Heroes' Square", sub:"Quảng trường Người Hùng"}
+];
+const Q = [
+{u:1,t:"listen",sp:"F",dlg:["Are you free this Saturday, Minh?","Yes, I am. Why do you ask?","Our club is cleaning the park near the river. We meet at the school gate at six thirty.","OK, I'll bring some big rubbish bags."],q:"Where is the club cleaning this Saturday?",o:["The community centre","The school garden","The market by the river","The park near the river"],a:3,ex:"Trong hội thoại: “Our club is cleaning the park near the river” — câu lạc bộ dọn công viên gần bờ sông."},
+{u:1,t:"listen",say:"Last winter, our club collected warm coats and blankets for children in the highlands. Teachers and parents gave us more than five hundred items in just two weeks.",q:"What did the club collect last winter?",o:["Books and notebooks","Old computers","Food and drinks","Warm coats and blankets"],a:3,ex:"Bài nghe nói câu lạc bộ đã quyên góp “warm coats and blankets” — áo ấm và chăn cho trẻ em vùng cao."},
+{u:1,t:"listen",sp:"M",dlg:["Excuse me, where can I sign up for the blood donation day?","At the library desk. Please bring your ID card.","What time does it start?","At eight in the morning, this Sunday."],q:"Where can students sign up for the blood donation day?",o:["At the school gate","At the hospital","At the school office","At the library desk"],a:3,ex:"Bạn nữ trong hội thoại nói: “At the library desk” — đăng ký tại bàn thư viện."},
+{u:1,t:"mcq",skill:"Vocabulary & Grammar",q:"Students are encouraged to ______ old clothes and books for poor families.",o:["charity","donation","generous","donate"],a:3,ex:"Sau “to” cần động từ nguyên thể: “donate” = quyên góp. “Donation” là danh từ, “generous” là tính từ, “charity” là danh từ."},
+{u:1,t:"mcq",skill:"Vocabulary & Grammar",q:"Mr. Ba is eighty-five years old. He is one of the ______ people our club visits every week.",o:["young","rich","elderly","busy"],a:2,ex:"“Elderly” = cao tuổi — ông Ba đã 85 tuổi."},
+{u:1,t:"mcq",skill:"Vocabulary & Grammar",q:"While I ______ home yesterday, I saw a group of volunteers planting trees.",o:["walk","walked","was walking","walks"],a:2,ex:"“While” + quá khứ tiếp diễn chỉ hành động đang diễn ra: “While I was walking home...” thì tôi nhìn thấy (quá khứ đơn) nhóm tình nguyện viên."},
+{u:1,t:"mcq",skill:"Vocabulary & Grammar",q:"She ______ her umbrella to an old man when it started to rain.",o:["gives","give","giving","gave"],a:3,ex:"Câu kể ở quá khứ (“when it started to rain”) → quá khứ đơn “gave” — cô ấy đưa ô cho ông cụ."},
+{u:1,t:"mcq",skill:"Vocabulary & Grammar",q:"Thousands of students took ______ in the Green Sunday campaign last week.",o:["place","turn","care","part"],a:3,ex:"Cụm cố định “take part in” = tham gia. “Take place” nghĩa là diễn ra, không đi với “in the campaign” theo nghĩa tham gia."},
+{u:1,t:"mcq",skill:"Vocabulary & Grammar",q:"We were very ______ for the warm welcome from the villagers.",o:["gratitude","gratefully","grateful","grate"],a:2,ex:"Sau “were very” cần tính từ: “grateful” = biết ơn. “Gratitude” là danh từ, “gratefully” là trạng từ."},
+{u:1,t:"mcq",skill:"Vocabulary & Grammar",q:"The children's singing was really ______. Everyone in the hall smiled.",o:["moved","move","moving","moves"],a:2,ex:"Vật/việc gây cảm xúc dùng tính từ -ing: tiếng hát “moving” = cảm động. Người có cảm xúc mới dùng “moved”."},
+{u:1,t:"read",passage:"Every Saturday morning, a group of twenty-five parents cooks free breakfasts at a children's hospital in our city. They prepare about four hundred breakfasts for the families of young patients, who often come from poor villages far away. The kitchen started in 2022 with only five parents. Now, many local shops support the kitchen with rice, eggs and milk. “A hot breakfast helps us save money and gives us strength to take care of our children,” said one mother.",q:"How many breakfasts do the parents prepare every Saturday?",o:["About 40","About 25","About 4,000","About 400"],a:3,ex:"Bài đọc ghi rõ: “about four hundred breakfasts” — khoảng 400 suất ăn sáng."},
+{u:1,t:"read",passage:"Every Saturday morning, a group of twenty-five parents cooks free breakfasts at a children's hospital in our city. They prepare about four hundred breakfasts for the families of young patients, who often come from poor villages far away. The kitchen started in 2022 with only five parents. Now, many local shops support the kitchen with rice, eggs and milk. “A hot breakfast helps us save money and gives us strength to take care of our children,” said one mother.",q:"The word “support” in the passage is closest in meaning to ______.",o:["visit","pay","watch","help"],a:3,ex:"“Support” ở đây = hỗ trợ, giúp đỡ — các cửa hàng hỗ trợ bếp ăn bằng gạo, trứng và sữa."},
+{u:1,t:"read",passage:"Every Saturday morning, a group of twenty-five parents cooks free breakfasts at a children's hospital in our city. They prepare about four hundred breakfasts for the families of young patients, who often come from poor villages far away. The kitchen started in 2022 with only five parents. Now, many local shops support the kitchen with rice, eggs and milk. “A hot breakfast helps us save money and gives us strength to take care of our children,” said one mother.",q:"What can be inferred from the passage?",o:["The kitchen is run by the hospital's doctors.","Families must pay a small price for the breakfasts.","Only five parents work in the kitchen now.","The breakfasts help poor families in more than one way."],a:3,ex:"Người mẹ nói bữa ăn sáng giúp gia đình “save money” và có thêm sức lực chăm con — tức giúp họ cả về vật chất lẫn tinh thần."},
+{u:1,t:"write",q:"Choose the best arrangement of the dialogue.\na. Lan: That would be great! We start at 7 a.m.\nb. Minh: Hi, Lan. Can I join your volunteer club?\nc. Minh: Thanks! When do we start working?\nd. Lan: Sure! We need more members this month.",o:["b-d-a-c","b-a-c-d","d-b-a-c","b-d-c-a"],a:3,ex:"Minh xin vào câu lạc bộ (b) → Lan đồng ý (d) → Minh cảm ơn và hỏi giờ bắt đầu (c) → Lan trả lời 7 giờ (a)."},
+{u:1,t:"write",q:"Which sentence is correct?",o:["While we were cooking dinner, the guests arrived.","While we were cooked dinner, the guests arrived.","While we are cooking dinner, the guests arrived yesterday.","While we cooked dinner, the guests arriving."],a:0,ex:"Hành động đang diễn ra (quá khứ tiếp diễn) bị cắt ngang bởi hành động ngắn (quá khứ đơn): “While we were cooking dinner, the guests arrived.”"},
+{u:1,t:"write",q:"Choose the sentence that has the same meaning as: “She started volunteering two years ago.”",o:["She has volunteered for two years.","She volunteered once two years ago.","She will volunteer in two years.","She stopped volunteering two years ago."],a:0,ex:"“Started ... two years ago” = đã làm được hai năm → hiện tại hoàn thành với “for”: “She has volunteered for two years.”"},
+{u:1,t:"write",q:"Choose the best sentence that can be made from the words: the volunteers / deliver / free meals / every Sunday.",o:["The volunteers deliver free meals every Sunday.","The volunteers delivers free meals every Sunday.","Free meals deliver the volunteers every Sunday.","The volunteers delivering free meals every Sunday."],a:0,ex:"Chủ ngữ số nhiều “The volunteers” + động từ nguyên thể “deliver”: “The volunteers deliver free meals every Sunday.”"},
+{u:1,t:"speak",say:"Volunteers deliver free meals to homeless people every Sunday.",q:"Đọc to câu sau (shadowing):",ex:"Câu mẫu nói về việc tình nguyện viên phát suất ăn miễn phí cho người vô gia cư mỗi Chủ nhật."},
+{u:1,t:"speak",say:"While we were planting trees, the children were singing happily.",q:"Đọc to câu sau (shadowing):",ex:"Câu mẫu dùng quá khứ tiếp diễn song song: hai hành động cùng đang diễn ra trong quá khứ."},
+{u:1,t:"speak",say:"Our club raised money to build a small library in the village.",q:"Đọc to câu sau (shadowing):",ex:"Câu mẫu: câu lạc bộ gây quỹ xây thư viện nhỏ trong làng (“raise money” = gây quỹ)."},
+{u:2,t:"listen",say:"Mrs. Hoa is ninety years old and lives alone. Every Tet, students from Le Loi School visit her, clean her house and cook a warm meal for her.",q:"When do the students visit Mrs. Hoa?",o:["Every weekend","Every summer","Every month","Every Tet"],a:3,ex:"Bài nghe nói: “Every Tet, students ... visit her” — học sinh đến thăm bà vào mỗi dịp Tết."},
+{u:2,t:"listen",sp:"F",dlg:["Grandpa, this is Mai, my classmate. She helps at the nursing home every weekend.","Nice to meet you, Mai. What do you do there?","I read newspapers to the old people and play chess with them."],q:"What does Mai do at the nursing home?",o:["She cooks lunch for the old people.","She cleans the garden.","She teaches English to children.","She reads newspapers and plays chess with them."],a:3,ex:"Mai nói: “I read newspapers to the old people and play chess with them” — đọc báo và chơi cờ cùng các cụ."},
+{u:2,t:"listen",say:"The nursing home needs more volunteers on Sunday afternoons. Volunteers help the elderly walk in the garden and listen to their interesting stories.",q:"When does the nursing home need more volunteers?",o:["On Sunday mornings","On Saturday afternoons","On Sunday afternoons","On Friday evenings"],a:2,ex:"Bài nghe nói viện dưỡng lão cần thêm tình nguyện viên “on Sunday afternoons” — chiều Chủ nhật."},
+{u:2,t:"mcq",skill:"Vocabulary & Grammar",q:"Children without parents often live in an ______.",o:["orphanage","nursing home","library","hospital"],a:0,ex:"“Orphanage” = trại trẻ mồ côi — nơi trẻ không có cha mẹ sinh sống. Viện dưỡng lão (nursing home) dành cho người già."},
+{u:2,t:"mcq",skill:"Vocabulary & Grammar",q:"A ______ is a person who works without being paid to help others.",o:["patient","manager","visitor","volunteer"],a:3,ex:"“Volunteer” = tình nguyện viên — người làm việc giúp người khác mà không nhận lương."},
+{u:2,t:"mcq",skill:"Vocabulary & Grammar",q:"When we arrived, the nurses ______ lunch for the elderly.",o:["serve","served","were serving","serves"],a:2,ex:"Hành động đang diễn ra tại thời điểm chúng tôi đến: “the nurses were serving lunch” — các y tá đang phục vụ bữa trưa."},
+{u:2,t:"mcq",skill:"Vocabulary & Grammar",q:"The phone rang while she ______ to an old lady.",o:["talks","talking","talk","was talking"],a:3,ex:"“While” + quá khứ tiếp diễn: “while she was talking to an old lady” thì điện thoại reo (quá khứ đơn)."},
+{u:2,t:"mcq",skill:"Vocabulary & Grammar",q:"We should look ______ our grandparents carefully when they are ill.",o:["for","up","after","at"],a:2,ex:"Cụm động từ “look after” = chăm sóc. “Look for” = tìm kiếm, “look up” = tra cứu."},
+{u:2,t:"mcq",skill:"Vocabulary & Grammar",q:"The club received a generous ______ from a local company last month.",o:["donate","donating","donated","donation"],a:3,ex:"Sau mạo từ “a” và tính từ “generous” cần danh từ: “donation” = khoản quyên góp."},
+{u:2,t:"mcq",skill:"Vocabulary & Grammar",q:"The true story about the kind doctor made all of us feel ______.",o:["touching","touches","touch","touched"],a:3,ex:"Con người có cảm xúc dùng tính từ -ed: “feel touched” = cảm thấy xúc động. Câu chuyện (vật/việc) mới là “touching”."},
+{u:2,t:"read",passage:"In a small neighbourhood in Hue, there is a special garden. Mrs. Sau, who is eighty years old, grows vegetables there and teaches local children how to plant seeds. The children come every afternoon after school. They help her water the young plants and pull out the weeds. When the vegetables are ready, Mrs. Sau shares them with poor families nearby. “The garden gives us fresh food,” she says, “but more importantly, it brings the children and me closer together.”",q:"What do the children help Mrs. Sau with?",o:["Cooking meals for families","Building a new garden","Selling vegetables at the market","Watering the plants and pulling out the weeds"],a:3,ex:"Bài đọc ghi rõ: các em “help her water the young plants and pull out the weeds” — tưới cây và nhổ cỏ."},
+{u:2,t:"read",passage:"In a small neighbourhood in Hue, there is a special garden. Mrs. Sau, who is eighty years old, grows vegetables there and teaches local children how to plant seeds. The children come every afternoon after school. They help her water the young plants and pull out the weeds. When the vegetables are ready, Mrs. Sau shares them with poor families nearby. “The garden gives us fresh food,” she says, “but more importantly, it brings the children and me closer together.”",q:"The word “shares” in the passage is closest in meaning to ______.",o:["gives part to others","sells at low prices","keeps for herself","cooks for neighbours"],a:0,ex:"“Share” = chia sẻ, cho người khác một phần — bà Sáu chia rau cho các gia đình nghèo gần đó."},
+{u:2,t:"read",passage:"In a small neighbourhood in Hue, there is a special garden. Mrs. Sau, who is eighty years old, grows vegetables there and teaches local children how to plant seeds. The children come every afternoon after school. They help her water the young plants and pull out the weeds. When the vegetables are ready, Mrs. Sau shares them with poor families nearby. “The garden gives us fresh food,” she says, “but more importantly, it brings the children and me closer together.”",q:"According to Mrs. Sau, what is the most important thing about the garden?",o:["It gives people fresh food.","It makes the neighbourhood more beautiful.","It teaches children about money.","It brings the children and her closer together."],a:3,ex:"Bà Sáu nói: “but more importantly, it brings the children and me closer together” — điều quan trọng hơn cả là khu vườn gắn kết bà với các em."},
+{u:2,t:"write",q:"Choose the best arrangement of the sentences to make a paragraph.\na. We sang old songs and listened to their stories about the past.\nb. Last Sunday, our class visited a nursing home in our town.\nc. In the end, the old people smiled and thanked us warmly.\nd. First, we helped the nurses serve lunch to the elderly.",o:["b-d-a-c","b-a-d-c","d-b-a-c","b-d-c-a"],a:0,ex:"Mở đầu chuyến thăm (b) → “First” phục vụ bữa trưa (d) → hát và nghe kể chuyện (a) → “In the end” các cụ cảm ơn (c)."},
+{u:2,t:"write",q:"Which sentence is correct?",o:["While he reading, the lights went out.","While he was reading, the lights go out.","While he was reading, the lights went out.","While he reads, the lights went out yesterday."],a:2,ex:"Quá khứ tiếp diễn + quá khứ đơn cắt ngang: “While he was reading, the lights went out.”"},
+{u:2,t:"write",q:"Choose the sentence that has the same meaning as: “They built the school library in 2020.”",o:["The school library was built in 2020.","The school library built in 2020 by them.","The school library is built in 2020.","The school library has built in 2020."],a:0,ex:"Câu bị động quá khứ đơn: chủ ngữ “The school library” + “was built” + thời gian “in 2020”."},
+{u:2,t:"write",q:"Choose the best sentence that can be made from the words: she / read / stories / while / the children / listen.",o:["She was reading stories while the children were listening.","She reading stories while the children listening.","She was read stories while the children were listen.","She reads stories while the children were listening yesterday."],a:0,ex:"Hai hành động song song trong quá khứ cùng dùng quá khứ tiếp diễn: “She was reading stories while the children were listening.”"},
+{u:2,t:"speak",say:"The elderly need our love and time, not just our gifts.",q:"Đọc to câu sau (shadowing):",ex:"Câu mẫu: người già cần tình yêu và thời gian của chúng ta, không chỉ quà tặng."},
+{u:2,t:"speak",say:"She was reading a newspaper to the old man when I came in.",q:"Đọc to câu sau (shadowing):",ex:"Câu mẫu: quá khứ tiếp diễn bị cắt ngang bởi quá khứ đơn (“when I came in”)."},
+{u:2,t:"speak",say:"Every weekend, we visit the nursing home near our school.",q:"Đọc to câu sau (shadowing):",ex:"Câu mẫu nói về thói quen thăm viện dưỡng lão mỗi cuối tuần."},
+{u:3,t:"listen",sp:"M",dlg:["How did you get to the village school?","We rode motorbikes for two hours and then walked for forty minutes.","Was it difficult?","Yes, but the children's smiles made us forget the long way."],q:"How long did the volunteers walk to the village school?",o:["Two hours","Twenty minutes","Forty minutes","Four hours"],a:2,ex:"Trong hội thoại: đi xe máy hai giờ rồi “walked for forty minutes” — đi bộ 40 phút."},
+{u:3,t:"listen",say:"The village school has only three classrooms. There is no library, so our group is collecting storybooks and picture books for the pupils this month.",q:"What is the group collecting for the pupils?",o:["Storybooks and picture books","Uniforms and shoes","Balls and games","Notebooks and pens"],a:0,ex:"Bài nghe nói nhóm đang quyên góp “storybooks and picture books” — truyện và sách tranh cho học sinh."},
+{u:3,t:"listen",sp:"F",dlg:["Teacher, can I teach the class 3 pupils this afternoon?","Of course. They are waiting for your English lesson.","Great! I'll teach them the alphabet song."],q:"What will the girl teach the pupils?",o:["A maths lesson","The alphabet song","A traditional dance","How to draw pictures"],a:1,ex:"Bạn nữ nói: “I'll teach them the alphabet song” — sẽ dạy bài hát bảng chữ cái."},
+{u:3,t:"mcq",skill:"Vocabulary & Grammar",q:"The village is in a ______ area, far from the city and difficult to reach.",o:["crowded","noisy","remote","modern"],a:2,ex:"“Remote” = xa xôi, hẻo lánh — ngôi làng ở xa thành phố, khó tới."},
+{u:3,t:"mcq",skill:"Vocabulary & Grammar",q:"These villages are in ______ areas with high mountains and narrow roads.",o:["mountain","mountains","mount","mountainous"],a:3,ex:"Trước danh từ “areas” cần tính từ: “mountainous” = có nhiều núi, miền núi."},
+{u:3,t:"mcq",skill:"Vocabulary & Grammar",q:"While the teacher ______ the lesson, the pupils listened carefully.",o:["explains","explained","was explaining","explain"],a:2,ex:"“While” + quá khứ tiếp diễn: “While the teacher was explaining the lesson...” — trong lúc cô đang giảng bài."},
+{u:3,t:"mcq",skill:"Vocabulary & Grammar",q:"It ______ heavily when we left the village.",o:["was raining","rains","rain","rained yesterday morning at 7"],a:0,ex:"Hành động đang diễn ra tại thời điểm rời làng: “It was raining heavily” — trời đang mưa to."},
+{u:3,t:"mcq",skill:"Vocabulary & Grammar",q:"Our group ______ up a small library in the village last summer.",o:["sets","set","setting","setted"],a:1,ex:"“Set up” = thành lập; quá khứ của “set” vẫn là “set”. “Last summer” → quá khứ đơn."},
+{u:3,t:"mcq",skill:"Vocabulary & Grammar",q:"We all admire her ______. She gives away most of her salary to help poor pupils.",o:["generous","generously","generosity","generousness"],a:2,ex:"Sau tính từ sở hữu “her” cần danh từ: “generosity” = sự hào phóng. “Generousness” không phải từ chuẩn."},
+{u:3,t:"mcq",skill:"Vocabulary & Grammar",q:"The view from the mountain school was ______. We took a lot of photos.",o:["amazed","amazing","amaze","amazes"],a:1,ex:"Vật/cảnh gây cảm xúc dùng tính từ -ing: khung cảnh “amazing” = tuyệt vời. Người xem mới “amazed”."},
+{u:3,t:"read",passage:"Ten years ago, Ms. Nhung, a young teacher from the city, moved to a small mountain village to teach. Her classroom has thirty pupils from different grades learning together. The road to the village is long and dangerous in the rainy season, but she has never thought of leaving. She built a book corner with five hundred books and teaches the children to read every evening. “These children deserve a good education,” she says. “I want them to dream big, just like children in the city.” Many of her first pupils are now studying at universities.",q:"How many pupils are there in Ms. Nhung's classroom?",o:["Thirteen","Thirty","Fifty","Three hundred"],a:1,ex:"Bài đọc ghi rõ: “Her classroom has thirty pupils” — lớp có 30 học sinh."},
+{u:3,t:"read",passage:"Ten years ago, Ms. Nhung, a young teacher from the city, moved to a small mountain village to teach. Her classroom has thirty pupils from different grades learning together. The road to the village is long and dangerous in the rainy season, but she has never thought of leaving. She built a book corner with five hundred books and teaches the children to read every evening. “These children deserve a good education,” she says. “I want them to dream big, just like children in the city.” Many of her first pupils are now studying at universities.",q:"The word “deserve” in the passage is closest in meaning to ______.",o:["should have because it is right","refuse to accept","dream about","pay for"],a:0,ex:"“Deserve” = xứng đáng có được — trẻ em xứng đáng được hưởng nền giáo dục tốt."},
+{u:3,t:"read",passage:"Ten years ago, Ms. Nhung, a young teacher from the city, moved to a small mountain village to teach. Her classroom has thirty pupils from different grades learning together. The road to the village is long and dangerous in the rainy season, but she has never thought of leaving. She built a book corner with five hundred books and teaches the children to read every evening. “These children deserve a good education,” she says. “I want them to dream big, just like children in the city.” Many of her first pupils are now studying at universities.",q:"Why has Ms. Nhung never thought of leaving the village?",o:["Because the road is too dangerous to travel back.","Because she wants the village children to have a good education and big dreams.","Because she cannot find a job in the city.","Because the villagers pay her a high salary."],a:1,ex:"Cô Nhung nói trẻ em xứng đáng được học tốt và cô muốn các em “dream big” — đó là lý do cô ở lại dù đường đi khó khăn."},
+{u:3,t:"write",q:"Choose the best arrangement of the dialogue.\na. Nam: Yes, we brought books, clothes and a lot of love!\nb. Teacher: Did your group visit the mountain school last week, Nam?\nc. Teacher: Wonderful! The children must be very happy.\nd. Nam: We also taught them some English songs.",o:["b-a-d-c","b-d-a-c","a-b-d-c","b-a-c-d"],a:0,ex:"Thầy hỏi về chuyến đi (b) → Nam kể đã mang sách và quần áo (a) → Nam kể thêm việc dạy hát (d) → thầy khen (c)."},
+{u:3,t:"write",q:"Which sentence is correct?",o:["While I walked to school, I was meeting an old friend.","While I was walking to school, I met an old friend.","While I was walking to school, I meet an old friend.","While I am walking to school, I met an old friend yesterday."],a:1,ex:"Hành động dài đang diễn ra (quá khứ tiếp diễn) + hành động ngắn cắt ngang (quá khứ đơn): “While I was walking to school, I met an old friend.”"},
+{u:3,t:"write",q:"Choose the sentence that has the same meaning as: “The volunteers organised the trip.”",o:["The trip was organised by the volunteers.","The trip organised the volunteers.","The trip is organised by the volunteers yesterday.","The trip has organised by the volunteers."],a:0,ex:"Bị động quá khứ đơn: “The trip was organised by the volunteers.”"},
+{u:3,t:"write",q:"Choose the best sentence that can be made from the words: the pupils / walk / five kilometres / to school / every day.",o:["The pupils walks five kilometres to school every day.","Five kilometres walk the pupils to school every day.","The pupils walk five kilometres to school every day.","The pupils walking five kilometres to school every day."],a:2,ex:"Chủ ngữ số nhiều “The pupils” + “walk”: “The pupils walk five kilometres to school every day.”"},
+{u:3,t:"speak",say:"The children walk five kilometres to school every morning.",q:"Đọc to câu sau (shadowing):",ex:"Câu mẫu nói về học sinh vùng cao đi bộ 5 km tới trường mỗi sáng."},
+{u:3,t:"speak",say:"While we were crossing the river, the rain started.",q:"Đọc to câu sau (shadowing):",ex:"Câu mẫu: quá khứ tiếp diễn (đang qua sông) + quá khứ đơn (mưa bắt đầu)."},
+{u:3,t:"speak",say:"Books can open a new world for children in remote villages.",q:"Đọc to câu sau (shadowing):",ex:"Câu mẫu: sách mở ra thế giới mới cho trẻ em ở những ngôi làng xa xôi (“remote villages”)."},
+{u:4,t:"listen",say:"Welcome to our Charity Fair! The fair opens at eight o'clock in the schoolyard. You can buy handmade cards, cakes and second-hand books. All the money will help children with heart disease.",q:"Where does the Charity Fair take place?",o:["In the school hall","In the schoolyard","At the community centre","In the city park"],a:1,ex:"Thông báo nói hội chợ mở “in the schoolyard” — ở sân trường."},
+{u:4,t:"listen",sp:"F",dlg:["How much is this teddy bear?","It's fifty thousand dong.","I'll take it. The money goes to a good cause."],q:"How much is the teddy bear?",o:["Fifteen thousand dong","Fifty thousand dong","Five hundred thousand dong","Five thousand dong"],a:1,ex:"Người bán nói: “It's fifty thousand dong” — con gấu bông giá 50.000 đồng."},
+{u:4,t:"listen",sp:"M",dlg:["Did we sell all the cakes, Lan?","Almost. Only two boxes are left.","Great! We've raised over three million dong so far."],q:"How much money have they raised so far?",o:["Over two million dong","Over three million dong","Over five million dong","Exactly three million dong"],a:1,ex:"Bạn nam nói: “We've raised over three million dong so far” — đã gây quỹ được hơn ba triệu đồng."},
+{u:4,t:"mcq",skill:"Vocabulary & Grammar",q:"The school fair aims to ______ money for the new library.",o:["rise","raise","grow","lift"],a:1,ex:"“Raise money” = gây quỹ (raise là ngoại động từ, có tân ngữ “money”). “Rise” là nội động từ, không có tân ngữ."},
+{u:4,t:"mcq",skill:"Vocabulary & Grammar",q:"All the money from the fair will ______ children in hospital.",o:["benefits","beneficial","benefit","benefited"],a:2,ex:"Sau “will” dùng động từ nguyên thể: “benefit” = mang lại lợi ích cho trẻ em trong bệnh viện."},
+{u:4,t:"mcq",skill:"Vocabulary & Grammar",q:"At 9 a.m. yesterday, the students ______ photos at the fair.",o:["take","took","were taking","takes"],a:2,ex:"Thời điểm cụ thể trong quá khứ + hành động đang diễn ra: “At 9 a.m. yesterday, the students were taking photos.”"},
+{u:4,t:"mcq",skill:"Vocabulary & Grammar",q:"She ______ a beautiful song when the lights went out.",o:["was singing","sings","sing","singing"],a:0,ex:"Hành động đang diễn ra bị cắt ngang: “She was singing ... when the lights went out.”"},
+{u:4,t:"mcq",skill:"Vocabulary & Grammar",q:"Local shops made generous ______ to our fair: cakes, drinks and toys.",o:["donate","donor","donations","donating"],a:2,ex:"Sau tính từ “generous” cần danh từ số nhiều: “donations” = những món quyên góp. “Donor” là người quyên góp."},
+{u:4,t:"mcq",skill:"Vocabulary & Grammar",q:"Please ______ a hand with the cooking stall at the fair!",o:["borrow","lend","take","do"],a:1,ex:"Thành ngữ “lend a hand” = giúp một tay."},
+{u:4,t:"mcq",skill:"Vocabulary & Grammar",q:"Joining the club is completely ______. Nobody forces you to join.",o:["volunteer","voluntarily","volunteered","voluntary"],a:3,ex:"Sau “is completely” cần tính từ: “voluntary” = tự nguyện. “Volunteer” là danh từ/động từ."},
+{u:4,t:"read",passage:"An old bus in our town has a new life: it is now a mobile library. A group of volunteers repaired the bus, painted it bright yellow and filled it with three thousand books. Every weekend, the “Book Bus” visits villages around the town. Children can borrow two books for free and keep them for two weeks. “Many village children have no bookshop near their homes,” said Mr. Tam, the bus driver and a retired teacher. “Now, the books come to them.” Last year, more than six thousand children borrowed books from the Book Bus.",q:"How many books are there on the Book Bus?",o:["Three hundred","Three thousand","Six thousand","Two thousand"],a:1,ex:"Bài đọc ghi rõ chiếc xe buýt chứa “three thousand books” — 3.000 cuốn sách."},
+{u:4,t:"read",passage:"An old bus in our town has a new life: it is now a mobile library. A group of volunteers repaired the bus, painted it bright yellow and filled it with three thousand books. Every weekend, the “Book Bus” visits villages around the town. Children can borrow two books for free and keep them for two weeks. “Many village children have no bookshop near their homes,” said Mr. Tam, the bus driver and a retired teacher. “Now, the books come to them.” Last year, more than six thousand children borrowed books from the Book Bus.",q:"The word “borrow” in the passage is closest in meaning to ______.",o:["buy and keep forever","take and return later","give to someone else","read in the library"],a:1,ex:"“Borrow” = mượn, lấy về dùng rồi trả lại — trẻ em mượn 2 cuốn và giữ trong hai tuần."},
+{u:4,t:"read",passage:"An old bus in our town has a new life: it is now a mobile library. A group of volunteers repaired the bus, painted it bright yellow and filled it with three thousand books. Every weekend, the “Book Bus” visits villages around the town. Children can borrow two books for free and keep them for two weeks. “Many village children have no bookshop near their homes,” said Mr. Tam, the bus driver and a retired teacher. “Now, the books come to them.” Last year, more than six thousand children borrowed books from the Book Bus.",q:"Which of the following is TRUE about the Book Bus?",o:["Children must pay to borrow books.","The bus visits villages every day.","A retired teacher drives the bus.","The bus is painted blue."],a:2,ex:"Bài đọc nói ông Tam, tài xế của xe, là “a retired teacher” — giáo viên đã nghỉ hưu. Mượn sách miễn phí, xe đến làng mỗi cuối tuần và sơn màu vàng."},
+{u:4,t:"write",q:"Choose the best arrangement of the sentences to make an announcement.\na. Please bring your handmade products to Room 10 by Friday.\nb. CHARITY FAIR — THIS SUNDAY!\nc. All the money will be used to buy school bags for poor pupils.\nd. Our class is holding a charity fair in the schoolyard.",o:["b-d-a-c","b-a-d-c","d-b-a-c","b-d-c-a"],a:0,ex:"Tiêu đề (b) → giới thiệu hội chợ (d) → kêu gọi mang sản phẩm tới (a) → mục đích dùng tiền (c)."},
+{u:4,t:"write",q:"Which sentence is correct?",o:["While they were selling cakes, many people came to help.","While they selling cakes, many people came to help.","While they were selling cakes, many people come to help yesterday.","While they are selling cakes, many people came to help yesterday."],a:0,ex:"Quá khứ tiếp diễn song song với quá khứ đơn: “While they were selling cakes, many people came to help.”"},
+{u:4,t:"write",q:"Choose the sentence that has the same meaning as: “People donated a lot of money at the fair.”",o:["A lot of money donated at the fair.","A lot of money was donated at the fair.","A lot of money is donating at the fair.","A lot of money has donated at the fair yesterday."],a:1,ex:"Bị động quá khứ đơn: “A lot of money was donated at the fair.”"},
+{u:4,t:"write",q:"Choose the best sentence that can be made from the words: we / sell / handmade cards / to raise money.",o:["We sell handmade cards to raise money.","We sells handmade cards to raise money.","Handmade cards sell we to raise money.","We selling handmade cards to raise money."],a:0,ex:"“We sell handmade cards to raise money” — chúng tôi bán thiệp thủ công để gây quỹ (“to” chỉ mục đích)."},
+{u:4,t:"speak",say:"All the money will be used to help children with heart disease.",q:"Đọc to câu sau (shadowing):",ex:"Câu mẫu: toàn bộ số tiền sẽ dùng để giúp trẻ em mắc bệnh tim."},
+{u:4,t:"speak",say:"While she was selling cakes, her friends were making lemonade.",q:"Đọc to câu sau (shadowing):",ex:"Câu mẫu: hai hành động quá khứ tiếp diễn diễn ra song song."},
+{u:4,t:"speak",say:"Please give a hand at the charity fair this Sunday.",q:"Đọc to câu sau (shadowing):",ex:"Câu mẫu với cụm “give a hand” = giúp một tay, tại hội chợ từ thiện Chủ nhật này."},
+{u:5,t:"listen",say:"Good morning, everyone. I'm Nam, a volunteer at the Green Heart Club. Our club has one hundred and twenty members. We meet every Friday afternoon to plan our weekend activities.",q:"How many members does the Green Heart Club have?",o:["Twenty","One hundred and twenty","Two hundred","One hundred"],a:1,ex:"Nam giới thiệu câu lạc bộ có “one hundred and twenty members” — 120 thành viên."},
+{u:5,t:"listen",sp:"F",dlg:["Why do you volunteer every weekend, Chi?","Because I learn a lot. Last month, I taught English to twenty children at the community centre.","That's amazing!"],q:"How many children did Chi teach last month?",o:["Twelve","Twenty","Twenty-five","Thirty"],a:1,ex:"Chi nói: “I taught English to twenty children” — đã dạy tiếng Anh cho 20 em nhỏ."},
+{u:5,t:"listen",sp:"M",dlg:["Our next activity is a tree-planting day.","When is it?","Next Sunday morning, at the city park. Bring gloves and a water bottle."],q:"What should the volunteers bring to the tree-planting day?",o:["Gloves and a water bottle","Books and pens","Food and drinks","A hat and a camera"],a:0,ex:"Trong hội thoại: “Bring gloves and a water bottle” — mang găng tay và chai nước."},
+{u:5,t:"mcq",skill:"Vocabulary & Grammar",q:"Helping others brings great ______ to both givers and receivers.",o:["beneficial","benefit","benefits of","beneficially"],a:1,ex:"Sau tính từ “great” cần danh từ số ít: “benefit” = lợi ích. “Beneficial” là tính từ."},
+{u:5,t:"mcq",skill:"Vocabulary & Grammar",q:"The club helps ______ children learn to read and write.",o:["disable","disability","disabled","disabling"],a:2,ex:"Trước danh từ “children” cần tính từ: “disabled children” = trẻ em khuyết tật."},
+{u:5,t:"mcq",skill:"Vocabulary & Grammar",q:"While the band ______, people were dancing happily.",o:["plays","played","was playing","play"],a:2,ex:"Hai hành động song song trong quá khứ: “While the band was playing, people were dancing...”"},
+{u:5,t:"mcq",skill:"Vocabulary & Grammar",q:"I ______ TV at 9 p.m. last night when the power went out.",o:["watch","was watching","watching","am watching"],a:1,ex:"Hành động đang diễn ra lúc 9 giờ tối qua bị cắt ngang: “I was watching TV ... when the power went out.”"},
+{u:5,t:"mcq",skill:"Vocabulary & Grammar",q:"Our club organises English classes for ______ people right here in our town.",o:["locality","locally","local","locate"],a:2,ex:"Trước danh từ “people” cần tính từ: “local people” = người dân địa phương."},
+{u:5,t:"mcq",skill:"Vocabulary & Grammar",q:"The charity is a non-profit ______ that helps homeless people find work.",o:["organise","organised","organiser","organisation"],a:3,ex:"Sau mạo từ “a” cần danh từ chỉ tổ chức: “organisation”. “Organiser” là người tổ chức, không phải tổ chức."},
+{u:5,t:"mcq",skill:"Vocabulary & Grammar",q:"The film about volunteers was so ______ that many students cried.",o:["touched","touch","touching","touches"],a:2,ex:"Bộ phim (vật/việc) gây cảm xúc → tính từ -ing: “so touching that...” = cảm động đến mức nhiều học sinh khóc."},
+{u:5,t:"read",passage:"In a small street in Can Tho, there is a shoe repair shop with a special sign: “Free shoe repairs for poor students.” The owner, Mr. Sau, is seventy years old. For twenty-five years, he has repaired shoes free for students from poor families. He has fixed more than ten thousand pairs of shoes, and he never accepts money from the students. When people ask him why, he smiles and says, “Their smiles are my salary. A good pair of shoes helps them walk confidently to school, and an education can change their whole life.”",q:"How many pairs of shoes has Mr. Sau repaired for free?",o:["More than one thousand pairs","More than ten thousand pairs","About seventy pairs","Twenty-five pairs"],a:1,ex:"Bài đọc ghi rõ: “He has fixed more than ten thousand pairs of shoes” — hơn 10.000 đôi giày."},
+{u:5,t:"read",passage:"In a small street in Can Tho, there is a shoe repair shop with a special sign: “Free shoe repairs for poor students.” The owner, Mr. Sau, is seventy years old. For twenty-five years, he has repaired shoes free for students from poor families. He has fixed more than ten thousand pairs of shoes, and he never accepts money from the students. When people ask him why, he smiles and says, “Their smiles are my salary. A good pair of shoes helps them walk confidently to school, and an education can change their whole life.”",q:"The word “accepts” in the passage is closest in meaning to ______.",o:["refuses","takes or receives","repairs","smiles at"],a:1,ex:"“Accept” = nhận, tiếp nhận — ông Sáu không bao giờ nhận tiền của học sinh."},
+{u:5,t:"read",passage:"In a small street in Can Tho, there is a shoe repair shop with a special sign: “Free shoe repairs for poor students.” The owner, Mr. Sau, is seventy years old. For twenty-five years, he has repaired shoes free for students from poor families. He has fixed more than ten thousand pairs of shoes, and he never accepts money from the students. When people ask him why, he smiles and says, “Their smiles are my salary. A good pair of shoes helps them walk confidently to school, and an education can change their whole life.”",q:"Why does Mr. Sau repair shoes for free?",o:["Because he wants to become famous.","Because the students' smiles are enough for him and he values their education.","Because he has too much free time.","Because the shop belongs to the students."],a:1,ex:"Ông Sáu nói “Their smiles are my salary” và tin rằng giáo dục có thể thay đổi cuộc đời các em — nụ cười của học sinh là đủ với ông."},
+{u:5,t:"write",q:"Choose the best arrangement of the sentences to make a paragraph.\na. At the end of the day, I went home tired but truly happy.\nb. My first volunteer day was at a community kitchen last month.\nc. Then, I washed hundreds of bowls and cups with other volunteers.\nd. First, I helped the cooks prepare vegetables in the early morning.",o:["b-d-c-a","b-c-d-a","d-b-c-a","b-d-a-c"],a:0,ex:"Mở đầu: ngày tình nguyện đầu tiên (b) → “First” phụ bếp buổi sáng (d) → “Then” rửa bát (c) → “At the end of the day” kết thúc (a)."},
+{u:5,t:"write",q:"Which sentence is correct?",o:["While we dancing, the music suddenly stopped.","While we were dancing, the music suddenly stopped.","While we were dancing, the music suddenly stops.","While we are dancing, the music suddenly stopped last night."],a:1,ex:"Quá khứ tiếp diễn + quá khứ đơn cắt ngang: “While we were dancing, the music suddenly stopped.”"},
+{u:5,t:"write",q:"Choose the sentence that has the same meaning as: “She has raised a lot of money for the club.”",o:["A lot of money has been raised for the club by her.","A lot of money have been raised for the club by her.","A lot of money was raise for the club by her.","A lot of money is raised for the club by her yesterday."],a:0,ex:"Bị động hiện tại hoàn thành: “has been raised” — chủ ngữ “A lot of money” là không đếm được nên dùng “has”."},
+{u:5,t:"write",q:"Choose the best sentence that can be made from the words: volunteering / teaches / us / kindness / and / patience.",o:["Volunteering teaches us kindness and patience.","Volunteering teach us kindness and patience.","Kindness teaches volunteering us and patience.","Volunteering is teaches us kindness and patience."],a:0,ex:"Chủ ngữ là danh động từ “Volunteering” (số ít) → động từ thêm -s: “Volunteering teaches us kindness and patience.”"},
+{u:5,t:"speak",say:"Sharing your time is the greatest gift you can give.",q:"Đọc to câu sau (shadowing):",ex:"Câu mẫu: chia sẻ thời gian của bạn là món quà lớn nhất bạn có thể trao đi."},
+{u:5,t:"speak",say:"While the volunteers were cooking, the children were playing outside.",q:"Đọc to câu sau (shadowing):",ex:"Câu mẫu: hai hành động quá khứ tiếp diễn diễn ra cùng lúc."},
+{u:5,t:"speak",say:"Join our club and make a difference in your community.",q:"Đọc to câu sau (shadowing):",ex:"Câu mẫu với cụm “make a difference” = tạo ra thay đổi tích cực cho cộng đồng."}
+];
+
+/* ============ ENGINE ============ */
+const SKILLNAME = {listen:"🎧 Listening", read:"📖 Reading", write:"✍️ Writing", speak:"🎤 Speaking"};
+let S = null;
+function freshState(name){
+  return {name:name, score:0, streak:0, best:0, done:{}, landQ:{}, cur:null, sel:-1, answered:false, speakOk:false};
+}
+function $(id){ return document.getElementById(id); }
+function show(id){ ["scrStart","scrMap","scrQ","scrReport"].forEach(s=>$(s).classList.toggle("hidden", s!==id)); window.scrollTo({top:0}); }
+function hud(){
+  const d = Object.keys(S.done).length;
+  $("hudScore").textContent = S.score;
+  $("hudStreak").textContent = S.streak;
+  $("hudDone").textContent = d;
+}
+function startGame(){
+  const name = $("inName").value.trim() || "Học sinh";
+  S = freshState(name);
+  buildMap(); hud(); show("scrMap");
+}
+function landDone(u){ return Q.filter((q,i)=>q.u===u && S.done[i]).length; }
+function landRight(u){ return Q.filter((q,i)=>q.u===u && S.done[i]==="right").length; }
+function buildMap(){
+  const box = $("lands"); box.innerHTML = "";
+  LANDS.forEach(L=>{
+    const d = landDone(L.id), total = 20;
+    const st = d===total ? "★★★" : d>=14 ? "★★☆" : d>=7 ? "★☆☆" : "☆☆☆";
+    const div = document.createElement("div"); div.className = "land";
+    div.innerHTML = '<div class="ico">'+L.ico+'</div><div class="lname">'+L.name+'</div><div class="lsub">'+L.sub+'</div><div class="stars">'+st+'</div>' +
+      (d===total ? '<div class="done">✅ Hoàn thành '+landRight(L.id)+'/20</div>' : '<div class="lsub">Đã làm '+d+'/20 câu</div>');
+    div.onclick = ()=>startLand(L.id);
+    box.appendChild(div);
+  });
+  const total = Object.keys(S.done).length;
+  $("mapMsg").textContent = total>=100 ? "🎉 Em đã hoàn thành cả 100 câu! Xem thẻ báo cáo nhé!" : "Hoàn thành cả 5 vùng đất để nhận Thẻ báo cáo cuối game nhé! (Đã làm "+total+"/100 câu)";
+}
+function startLand(u){
+  const rest = Q.map((q,i)=>i).filter(i=>Q[i].u===u && !S.done[i]);
+  if(rest.length===0){ buildMap(); show("scrMap"); return; }
+  S.landQ[u] = rest; openQuestion(rest[0]);
+}
+function openQuestion(i){
+  const q = Q[i];
+  S.cur = i; S.sel = -1; S.answered = false; S.speakOk = false; S.srUnsupported = false;
+  const L = LANDS[q.u-1];
+  $("bUnit").textContent = L.ico+" Unit "+q.u+" · "+L.name;
+  $("bSkill").textContent = q.t==="mcq" ? "📚 "+q.skill : SKILLNAME[q.t];
+  const inLand = Q.filter(x=>x.u===q.u);
+  const posInLand = inLand.indexOf(q)+1;
+  $("bCount").textContent = "Câu "+posInLand+"/20 của Unit "+q.u;
+  const d = Object.keys(S.done).length;
+  $("barIn").style.width = d+"%";
+  // passage
+  if(q.passage){ $("passageBox").textContent = q.passage; $("passageBox").classList.remove("hidden"); }
+  else $("passageBox").classList.add("hidden");
+  $("qText").textContent = q.q;
+  // speaking line
+  if(q.t==="speak"){ $("speakLine").textContent = "“"+q.say+"”"; $("speakLine").classList.remove("hidden"); }
+  else $("speakLine").classList.add("hidden");
+  $("listenRow").classList.toggle("hidden", q.t!=="listen");
+  $("speakRow").classList.toggle("hidden", q.t!=="speak");
+  $("srHeard").textContent = "";
+  $("explain").className = "explain"; $("explain").innerHTML = "";
+  $("transcript").style.display = "none"; $("transcript").textContent = "";
+  $("btnCheck").classList.remove("hidden");
+  $("btnCheck").textContent = q.t==="speak" ? "✔ Em đã đọc xong" : "✔ Kiểm tra";
+  $("btnNext").classList.add("hidden");
+  // options
+  const box = $("opts"); box.innerHTML = "";
+  if(q.o){
+    q.o.forEach((op,idx)=>{
+      const b = document.createElement("button"); b.className = "opt";
+      b.textContent = "ABCD"[idx]+". "+op;
+      b.onclick = ()=>{ if(S.answered) return; S.sel = idx; [...box.children].forEach((c,k)=>c.classList.toggle("sel", k===idx)); };
+      box.appendChild(b);
+    });
+  }
+  hud(); show("scrQ");
+  if(q.t==="listen") setTimeout(()=>playListening(), 350);
+}
+const FEMALE_HINT = /female|sonia|libby|zira|susan|hazel|kate|serena/i;
+const MALE_HINT = /male|ryan|george|daniel|arthur|brian|guy/i;
+function pickVoice(gender){
+  const vs = speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
+  const gb = vs.filter(v=>/en[-_]GB/i.test(v.lang));
+  const pool = gb.length ? gb : vs;
+  if(gender==="M") return pool.find(v=>MALE_HINT.test(v.name)) || pool[1] || pool[0] || null;
+  return pool.find(v=>FEMALE_HINT.test(v.name)) || pool[0] || null;
+}
+function speak(text, rate, gender){
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-GB"; u.rate = rate || 0.95;
+    const v = pickVoice(gender || "F"); if(v) u.voice = v;
+    if(gender==="M" && v && !MALE_HINT.test(v.name)) u.pitch = 0.75;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+/* Hội thoại: đọc lần lượt từng câu, luân phiên giọng nữ / giọng nam, KHÔNG đọc tên nhân vật */
+function speakDlg(q, rate){
+  try{
+    speechSynthesis.cancel();
+    const startF = (q.sp || "F") === "F";
+    let i = 0;
+    const next = ()=>{
+      if(i >= q.dlg.length) return;
+      const female = (i % 2 === 0) ? startF : !startF;
+      const u = new SpeechSynthesisUtterance(q.dlg[i]);
+      u.lang = "en-GB"; u.rate = rate || 0.95;
+      const v = pickVoice(female ? "F" : "M"); if(v) u.voice = v;
+      if(!female && v && !MALE_HINT.test(v.name)) u.pitch = 0.75;
+      i++;
+      u.onend = next;
+      speechSynthesis.speak(u);
+    };
+    next();
+  }catch(e){}
+}
+function playListening(){ const q = Q[S.cur]; if(!q) return; if(q.dlg) speakDlg(q, 0.95); else if(q.say) speak(q.say, 0.95); }
+function playListeningSlow(){ const q = Q[S.cur]; if(!q) return; if(q.dlg) speakDlg(q, 0.72); else if(q.say) speak(q.say, 0.72); }
+function playModel(){ const q = Q[S.cur]; if(q && q.say) speak(q.say, 0.9); }
+function norm(s){ return (s||"").toLowerCase().replace(/[^a-z0-9' ]/g," ").replace(/\s+/g," ").trim(); }
+function startSpeak(){
+  const q = Q[S.cur]; if(!q || S.answered) return;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){ S.srUnsupported = true; $("srHeard").textContent = "⚠️ Trình duyệt này không có micro chấm điểm. Em đọc to câu mẫu rồi bấm 'Em đã đọc xong' nhé!"; return; }
+  const rec = new SR(); rec.lang = "en-GB"; rec.interimResults = false; rec.maxAlternatives = 1;
+  $("btnMic").textContent = "🎙️ Đang nghe… đọc đi em!";
+  rec.onresult = (ev)=>{
+    const heard = ev.results[0][0].transcript;
+    $("srHeard").textContent = "🗣️ Máy nghe em đọc: “"+heard+"”";
+    const target = norm(q.say).split(" "), got = norm(heard).split(" ");
+    let hit = 0; const pool = got.slice();
+    target.forEach(w=>{ const k = pool.indexOf(w); if(k>=0){ hit++; pool.splice(k,1); } });
+    S.speakOk = (hit/target.length) >= 0.7;
+    $("btnMic").textContent = "🎤 Đọc lại";
+    if(S.speakOk){ $("srHeard").textContent += " — Rất tốt! Đọc đúng trên 70% rồi. Bấm 'Em đã đọc xong' để ghi điểm nhé!"; }
+    else { $("srHeard").textContent += " — Gần được rồi, em nghe mẫu rồi đọc lại nhé!"; }
+  };
+  rec.onerror = ()=>{ $("btnMic").textContent = "🎤 Bấm để đọc"; $("srHeard").textContent = "⚠️ Micro chưa sẵn sàng. Em kiểm tra quyền micro rồi thử lại, hoặc đọc to và bấm 'Em đã đọc xong'."; };
+  rec.onend = ()=>{ if(!S.answered) $("btnMic").textContent = "🎤 Bấm để đọc"; };
+  try{ rec.start(); }catch(e){}
+}
+function checkAnswer(){
+  const q = Q[S.cur]; if(S.answered) return;
+  let right = false;
+  if(q.t==="speak"){
+    // Đúng khi micro chấm đạt ≥70%, hoặc trình duyệt không có micro chấm và em tự đọc to xác nhận
+    right = S.speakOk || !!S.srUnsupported;
+  } else {
+    if(S.sel<0){ $("srHeard").textContent = "👉 Em chọn một đáp án trước nhé!"; return; }
+    right = (S.sel === q.a);
+    [...$("opts").children].forEach((c,k)=>{
+      c.disabled = true;
+      if(k===q.a) c.classList.add("right");
+      if(k===S.sel && !right) c.classList.add("wrong");
+    });
+  }
+  S.answered = true;
+  S.done[S.cur] = right ? "right" : "wrong";
+  if(right){ S.score += 1; S.streak += 1; if(S.streak>0 && S.streak%5===0){ S.score += 2; } }
+  else S.streak = 0;
+  const ex = $("explain");
+  ex.className = "explain " + (right ? "ok" : "no");
+  ex.innerHTML = '<div class="verdict">'+(right ? "🎉 Đúng rồi! +1 điểm" + (S.streak%5===0 && S.streak>0 ? " · Chuỗi "+S.streak+" câu — thưởng +2 điểm!" : "") : "💪 Chưa đúng rồi — xem giải thích nhé!")+'</div>' + q.ex;
+  if(q.t==="listen"){ const tr = $("transcript");
+    if(q.dlg){ const startF = (q.sp||"F")==="F"; tr.innerHTML = "📝 Bài nghe:<br>" + q.dlg.map((ln,i)=>{ const fem = (i%2===0) ? startF : !startF; return (fem?"👩":"👨")+" “"+ln+"”"; }).join("<br>"); }
+    else tr.textContent = "📝 Bài nghe: “"+q.say+"”";
+    tr.style.display = "block"; }
+  $("btnCheck").classList.add("hidden");
+  $("btnNext").classList.remove("hidden");
+  $("btnNext").textContent = nextInLand() ? "Câu tiếp ➜" : "Về bản đồ 🗺️";
+  hud();
+}
+function nextInLand(){
+  const q = Q[S.cur];
+  const rest = Q.map((x,i)=>i).filter(i=>Q[i].u===q.u && !S.done[i]);
+  return rest.length ? rest[0] : null;
+}
+function nextQuestion(){
+  const n = nextInLand();
+  if(n===null || n===undefined){ buildMap(); show("scrMap"); }
+  else openQuestion(n);
+}
+function backToMap(){ try{ speechSynthesis.cancel(); }catch(e){} buildMap(); show("scrMap"); }
+function skillStats(t){
+  const items = Q.map((q,i)=>i).filter(i=>Q[i].t===t);
+  const right = items.filter(i=>S.done[i]==="right").length;
+  return {right:right, total:items.length};
+}
+function starText(r, t){ const p = t? r/t : 0; return p>=0.9 ? "⭐⭐⭐ Xuất sắc" : p>=0.7 ? "⭐⭐ Tốt" : p>=0.5 ? "⭐ Khá" : "Cố lên nhé!"; }
+function showReport(){
+  if(!S) { S = freshState("Học sinh"); }
+  const d = Object.keys(S.done).length;
+  const right = Object.values(S.done).filter(v=>v==="right").length;
+  $("repName").textContent = S.name;
+  $("repScore").textContent = S.score;
+  $("repDone").textContent = d;
+  $("repRight").textContent = right;
+  const L = skillStats("listen"), V = skillStats("mcq"), R = skillStats("read"), W = skillStats("write"), Sp = skillStats("speak");
+  $("skL").textContent = L.right+"/"+L.total; $("skLs").textContent = starText(L.right, L.total);
+  $("skV").textContent = V.right+"/"+V.total; $("skVs").textContent = starText(V.right, V.total);
+  $("skR").textContent = R.right+"/"+R.total; $("skRs").textContent = starText(R.right, R.total);
+  $("skW").textContent = W.right+"/"+W.total; $("skWs").textContent = starText(W.right, W.total);
+  $("skS").textContent = Sp.right+"/"+Sp.total; $("skSs").textContent = starText(Sp.right, Sp.total);
+  $("repMsg").textContent = d<100 ? "Em đã làm "+d+"/100 câu — chơi tiếp để hoàn thành cả 5 vùng đất nhé! 🗺️" :
+    right>=90 ? "🏆 Tuyệt vời! Em đã chinh phục Community Heroes!" :
+    right>=70 ? "🎉 Rất tốt! Ôn thêm một chút nữa là hoàn hảo!" :
+    right>=50 ? "👍 Khá tốt! Xem lại giải thích các câu sai rồi chơi lại nhé!" :
+    "💪 Cố lên! Đọc kỹ giải thích từng câu và thử lại một lần nữa nhé!";
+  show("scrReport");
+}
+function resetGame(){ S = freshState(S ? S.name : "Học sinh"); buildMap(); hud(); show("scrMap"); }
+if(window.speechSynthesis){ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = ()=>speechSynthesis.getVoices(); }
+</script>
+</body>
+</html>
